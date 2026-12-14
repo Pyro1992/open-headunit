@@ -5,6 +5,8 @@
          Android 10 on without it, so "Use this unit's GPS in Android Auto" does nothing in that session. The app does not
          ask for it: the user picks "Allow all the time" under the app's location permission. -->
     <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />
+    <!-- Fork self-update: lets ForkUpdater hand a downloaded APK to the system installer. -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
     <application>
         <service

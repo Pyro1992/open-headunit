@@ -83,8 +83,12 @@ class GpsLocation constructor(private val context: Context): LocationListener {
             return
         }
         AppLog.i("Request location updates")
+        handler.removeCallbacks(retryStart)
         val hasPermission = PermissionChecker.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) == PermissionChecker.PERMISSION_GRANTED
-        val providerEnabled = locationManager.isProviderEnabled(LocationManager.GPS_PROVIDER)
+        // Fork: which providers to use is a test option; STANDARD is upstream's GPS_PROVIDER alone.
+        val providers = com.andrerinas.openheadunit.fork.ForkGps.providers(context)
+            .filter { runCatching { locationManager.isProviderEnabled(it) }.getOrDefault(false) }
+        val providerEnabled = providers.isNotEmpty()
         if (hasPermission && providerEnabled) {
             // No minDistance: Android ANDs the time and distance gates, so any non-zero distance
             // stops a stationary head unit after its very first fix. Asking on time alone is what
@@ -94,9 +98,10 @@ class GpsLocation constructor(private val context: Context): LocationListener {
             // The old 5m gate delivered a fix every ~0.4-0.6s at driving speed, so this is fewer
             // updates while moving, not more; the parked case goes from one fix ever to a steady
             // stream, and the fan-out cost of that is paid at the sinks, not by starving nav.
-            locationManager.requestLocationUpdates(
-                LocationManager.GPS_PROVIDER, UPDATE_INTERVAL_MS, 0f, this
-            )
+            providers.forEach { p ->
+                locationManager.requestLocationUpdates(p, UPDATE_INTERVAL_MS, 0f, this)
+            }
+            com.andrerinas.openheadunit.fork.ForkGps.onStart("aktiv", providers)
             val location = locationManager.getLastKnownLocation(LocationManager.GPS_PROVIDER)
             AppLog.i("Last known location:  ${location?.toString() ?: "Unknown"}")
             requested = true
@@ -104,8 +109,16 @@ class GpsLocation constructor(private val context: Context): LocationListener {
             handler.postDelayed(periodicResend, RESEND_INTERVAL_MS)
         } else {
             AppLog.i("GpsLocation: not requesting updates, ACCESS_FINE_LOCATION granted=$hasPermission GPS_PROVIDER enabled=$providerEnabled")
+            val retry = com.andrerinas.openheadunit.fork.ForkGps.retryStart(context)
+            com.andrerinas.openheadunit.fork.ForkGps.onStart(
+                "NICHT aktiv: Berechtigung=$hasPermission, Quelle an=$providerEnabled" + if (retry) " (neuer Versuch in 5s)" else "",
+                emptyList())
+            if (retry) handler.postDelayed(retryStart, RETRY_START_MS)
         }
     }
+
+    // Fork option: retry a subscription that could not be made when the session started.
+    private val retryStart = Runnable { start() }
 
     override fun onLocationChanged(location: Location) {
         // A callback dispatched before removeUpdates() took effect must not repopulate state a
@@ -113,6 +126,9 @@ class GpsLocation constructor(private val context: Context): LocationListener {
         if (!requested) {
             return
         }
+        // Fork: the passive provider echoes fixes the GPS subscription already delivered.
+        if (com.andrerinas.openheadunit.fork.ForkGps.isDuplicate(location)) return
+        com.andrerinas.openheadunit.fork.ForkGps.onFix(location)
         // Once per subscription, and carrying no position: without it a head unit whose antenna is
         // not connected is indistinguishable from a working one in a log. It passes every gate in
         // start() - the provider exists and is enabled - and then simply never locks, so the only
@@ -163,11 +179,14 @@ class GpsLocation constructor(private val context: Context): LocationListener {
         speedVolume.reset()
         locationManager.removeUpdates(this)
         handler.removeCallbacks(periodicResend)
+        handler.removeCallbacks(retryStart)
+        com.andrerinas.openheadunit.fork.ForkGps.onStop()
     }
 
     private companion object {
         const val UPDATE_INTERVAL_MS = 1000L
         const val RESEND_INTERVAL_MS = 3000L
+        const val RETRY_START_MS = 5000L
 
         /** How stale the last real fix may be before a resend stops standing in for it. */
         const val RESEND_MAX_AGE_MS = 60_000L

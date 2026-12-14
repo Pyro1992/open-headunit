@@ -45,7 +45,9 @@ class AapBroadcastReceiver : BroadcastReceiver() {
             if (LocationSourceAnnouncementPolicy.announcesLocation(
                     component.settings.useGpsForNavigation,
                     component.commManager.isLoopbackSession)) {
-                component.commManager.send(LocationUpdateEvent(location))
+                component.commManager.send(LocationUpdateEvent(
+                    com.andrerinas.openheadunit.fork.ForkGps.forPhone(context, location)))
+                com.andrerinas.openheadunit.fork.ForkGps.onSent()
             }
 
             if (location.latitude != 0.0 && location.longitude != 0.0) {

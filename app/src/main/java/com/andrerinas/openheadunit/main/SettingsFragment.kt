@@ -2838,6 +2838,14 @@ class SettingsFragment : Fragment() {
                 }
             ))
         }
+        // Fork: GPS diagnostics and test options (own preferences, applied immediately).
+        items.add(SettingItem.SettingEntry(
+            stableId = "forkGpsDiagnostics",
+            nameResId = R.string.fork_gps_diag_title,
+            value = getString(R.string.fork_gps_diag_value),
+            searchKeywords = "gps diagnose test fused passive zeitstempel satellit",
+            onClick = { com.andrerinas.openheadunit.fork.ForkGpsDialog.show(requireActivity()) }
+        ))
 
         items.add(SettingItem.ToggleSettingEntry(
             stableId = "showNavigationNotifications",
@@ -6077,6 +6085,10 @@ class SettingsFragment : Fragment() {
 
     private fun handleCheckForUpdates() {
         val ctx = context ?: return
+        if (com.andrerinas.openheadunit.fork.ForkUpdater.isEnabled) {
+            com.andrerinas.openheadunit.fork.ForkUpdater.check(requireActivity(), viewLifecycleOwner.lifecycleScope, manual = true)
+            return
+        }
         ToastUtils.showToast(ctx, R.string.checking_for_updates, Toast.LENGTH_SHORT, force = true)
 
         viewLifecycleOwner.lifecycleScope.launch {

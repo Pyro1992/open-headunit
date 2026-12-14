@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fork_update_available_message">A new build of the ZXW fork is available.\nInstalled: build %1$d\nAvailable: build %2$d</string>
+    <string name="fork_update_install">Download &amp; install</string>
+    <string name="fork_update_later">Later</string>
+    <string name="fork_update_downloading">Downloading… %1$d%%</string>
+    <string name="fork_update_failed">Update failed: %1$s</string>
+    <string name="fork_update_up_to_date">You have the newest build.\nVersion %1$s, build %2$d</string>
+    <string name="fork_update_allow_unknown_sources">Allow installing apps from Open Headunit, then go back. The installation starts by itself.</string>
+    <string name="fork_gps_diag_title">GPS diagnostics &amp; test options</string>
+    <string name="fork_gps_diag_value">Live status, source, timestamps</string>
+</resources>

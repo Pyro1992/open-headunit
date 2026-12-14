@@ -394,6 +394,11 @@ internal class AapControlSensor(
             context.sendBroadcast(intent)
         }
 
+        if (request.type == Sensors.SensorType.LOCATION) {
+            com.andrerinas.openheadunit.fork.ForkGps.onPhoneRequested(
+                LocationSourceAnnouncementPolicy.announcesLocation(
+                    settings.useGpsForNavigation, App.provide(context).commManager.isLoopbackSession))
+        }
         if (request.type == Sensors.SensorType.LOCATION &&
             LocationSourceAnnouncementPolicy.announcesLocation(
                 settings.useGpsForNavigation,
@@ -407,7 +412,8 @@ internal class AapControlSensor(
             // locks, and the broader accessor would hand it a network fix to send instead.
             val fix = LocationHolder.currentGpsFix(context)
             if (fix != null) {
-                val queued = aapTransport.send(LocationUpdateEvent(fix))
+                val queued = aapTransport.send(LocationUpdateEvent(
+                    com.andrerinas.openheadunit.fork.ForkGps.forPhone(context, fix)))
                 AppLog.i("LOCATION sensor requested. Sending current fix immediately. queued=$queued")
             } else {
                 AppLog.i("LOCATION sensor requested. No recent GPS fix to prime with.")

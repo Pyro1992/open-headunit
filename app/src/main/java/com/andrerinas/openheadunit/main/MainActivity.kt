@@ -1344,6 +1344,11 @@ class MainActivity : BaseActivity() {
 
         checkSetupFlow()
 
+        com.andrerinas.openheadunit.fork.ForkUpdater.resumePendingInstall(this)
+        if (!App.provide(this).commManager.isConnected) {
+            com.andrerinas.openheadunit.fork.ForkUpdater.check(this, lifecycleScope, manual = false)
+        }
+
         requestedOrientation = Settings(this).screenOrientation.androidOrientation
         ContextCompat.registerReceiver(this, orientationReceiver, android.content.IntentFilter(AapService.ACTION_ORIENTATION_CHANGED), ContextCompat.RECEIVER_NOT_EXPORTED)
         isOrientationReceiverRegistered = true
