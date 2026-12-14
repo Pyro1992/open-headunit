@@ -2398,6 +2398,18 @@ class SettingsFragment : Fragment() {
         // --- Automation ---
         items.add(SettingItem.CategoryHeader("automation", R.string.category_automation))
 
+        val isServiceModeEnabled = com.andrerinas.openheadunit.service.OpenHuNotificationService.isEnabled(requireContext())
+        items.add(SettingItem.SettingEntry(
+            stableId = "openHuServiceMode",
+            nameResId = R.string.openhu_service_mode_title,
+            value = getString(if (isServiceModeEnabled) R.string.openhu_service_mode_active else R.string.openhu_service_mode_inactive),
+            searchKeywords = "background service mode guaranteed boot notification listener",
+            onClick = {
+                com.andrerinas.openheadunit.service.OpenHuNotificationService.openNotificationSettings(requireContext())
+                ToastUtils.showToast(requireContext(), R.string.openhu_service_mode_toast, Toast.LENGTH_LONG, force = true)
+            }
+        ))
+
         val currentStartupApp = pendingStartupLaunchApp ?: settings.startupLaunchApp
         val startupTarget = if (currentStartupApp.isNotEmpty()) {
             FavoriteAppsPolicy.decode(currentStartupApp).firstOrNull()?.takeIf { it != FavoriteTarget.Empty }
