@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- Name under the launcher icon (github flavor only). -->
+    <string name="fork_app_label" translatable="false">Android Auto</string>
     <string name="fork_update_available_message">A new build of the ZXW fork is available.\nInstalled: build %1$d\nAvailable: build %2$d</string>
     <string name="fork_update_install">Download &amp; install</string>
     <string name="fork_update_later">Later</string>
